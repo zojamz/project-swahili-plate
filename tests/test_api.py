@@ -327,7 +327,7 @@ class OrderApiIntegrationTests(unittest.TestCase):
         self.assertEqual(self.client.get("/customer/").status_code, 200)
 
     def test_customer_menu_catalog_uses_source_taxonomy_and_image_audit(self):
-        html = Path("Customer Site.html").read_text(encoding="utf-8")
+        html = Path("index.html").read_text(encoding="utf-8")
         for name in [
             "Spanish Omelette",
             "Rolex",

@@ -1953,7 +1953,7 @@ def customer_site_clean_redirect() -> RedirectResponse:
 
 @app.get("/customer/")
 def customer_site() -> FileResponse:
-    return FileResponse(ROOT / "Customer Site.html")
+    return FileResponse(ROOT / "index.html")
 
 
 @app.get("/admin")

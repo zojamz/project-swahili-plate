@@ -51,7 +51,7 @@ Set `MPESA_ENV` to `sandbox` or `production`, then provide `MPESA_CONSUMER_KEY`,
 
 For production, set `APP_ENV=production`, use a managed PostgreSQL `DATABASE_URL`, and set separate random `ADMIN_TOKEN` and `MASTER_ADMIN_TOKEN` values. The PostgreSQL driver is included in `requirements.txt`. Configure database backups and test a restore in the hosting provider. Keep SMTP, Twilio, Google, and Daraja secrets in the backend's secret manager, never in the customer HTML or source control.
 
-The customer route serves locally defined CSS and does not load Tailwind from its CDN. FastAPI serves `Customer Site.html` at `/customer/`. This repository cannot verify the production host or its backup schedule.
+The customer route serves locally defined CSS and does not load Tailwind from its CDN. FastAPI serves `index.html` at `/customer/`. This repository cannot verify the production host or its backup schedule.
 
 Menu and branch images are served from the generated `Assets( Swahili plate)/web-ready/` folder. It contains resized copies of the supplied product and branch photos; the original photos remain untouched. The customer site's HEVC featured clip and large story film use H.264/AAC MP4 copies from this folder for broader mobile playback and smaller downloads; the supplied videos remain untouched. Videos load and play only while near the active section, and visitors can enable sound with the on-video button.
 
