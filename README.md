@@ -2,7 +2,7 @@
 
 ## Run the connected demo locally
 
-The local app uses SQLite and the development-only admin secret `1234`.
+The local app uses SQLite. Set `ADMIN_TOKEN` in your ignored `.env` file to a long random value before using the admin dashboard; if omitted, the app generates a temporary random token on startup. Set a different `MASTER_ADMIN_TOKEN` to enable the master account.
 
 ```powershell
 & ".\.venv\Scripts\python.exe" -m pip install -r requirements.txt
@@ -13,7 +13,7 @@ Open `http://127.0.0.1:8000/customer/` for the customer app and `http://127.0.0.
 
 The customer app is scoped to `/customer/` and the admin app to `/admin/`, so their service workers do not overlap and they install independently with separate home-screen entries. The `/admin` URL redirects to `/admin/`. The installable web apps target Android Chrome versions commonly used on Android 8 (2018) through current Android releases, and current iOS Safari. These are PWAs, not native App Store or Google Play packages.
 
-The dashboard polls for new orders and needs the development secret above. Local records live in `swahili_plate.db`.
+The dashboard polls for new orders and needs the configured admin token. Local records live in `swahili_plate.db`.
 
 ## Deploy on Render
 

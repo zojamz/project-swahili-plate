@@ -40,10 +40,17 @@ if DATABASE_URL.startswith("postgres://"):
 elif DATABASE_URL.startswith("postgresql://"):
     DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL.removeprefix("postgresql://")
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
-if not ADMIN_TOKEN and APP_ENV != "production":
-    ADMIN_TOKEN = "1234"
+if not ADMIN_TOKEN:
+    if APP_ENV == "production":
+        ADMIN_TOKEN = secrets.token_urlsafe(48)
+    else:
+        ADMIN_TOKEN = secrets.token_urlsafe(48)
 MASTER_ADMIN_TOKEN = os.getenv("MASTER_ADMIN_TOKEN", "")
+if not MASTER_ADMIN_TOKEN and APP_ENV != "production":
+    MASTER_ADMIN_TOKEN = secrets.token_urlsafe(48)
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
+if not PUBLIC_BASE_URL:
+    PUBLIC_BASE_URL = "http://localhost:8000" if APP_ENV != "production" else ""
 REVENUE_SETTING_KEY = "revenue_summary"
 BUSINESS_TIMEZONE = ZoneInfo("Africa/Nairobi")
 CUSTOMER_SESSION_COOKIE = "swahili_plate_customer"
