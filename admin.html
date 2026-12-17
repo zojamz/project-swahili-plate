@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>
+    try {
+      const key = "swahili-plate-admin-theme";
+      document.documentElement.dataset.theme = localStorage.getItem(key) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    } catch { document.documentElement.dataset.theme = "light"; }
+  </script>
+  <script>
     (() => {
       const firstPathSegment = window.location.pathname.split("/").filter(Boolean)[0] || "";
       const isGitHubProject = window.location.hostname.endsWith(".github.io") && Boolean(firstPathSegment);
@@ -25,6 +31,7 @@
   <link rel="manifest" href="/admin/manifest.webmanifest">
   <link rel="apple-touch-icon" href="Assets(%20Swahili%20plate)/admin-app-icon-192.png">
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+  <script defer src="motion.js?v=20261217"></script>
   <link href="https://fonts.googleapis.com/css2?family=Alata&family=Cardo:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root { --ink:#171615; --ocean:#171615; --clay:#d12635; --gold:#c8a675; --cream:#fcfbf8; --sand:#f4ecdf; --line:#e5d9c6; --muted:#514a42; --green:#28654d; --red:#d12635; }
@@ -497,6 +504,7 @@
       .revenue-total-value { font-size:28px; }
     }
   </style>
+  <link rel="stylesheet" href="motion.css?v=20261217">
 </head>
 <body>
   <div id="site-loader" class="site-loader" role="status" aria-live="polite" aria-label="Loading Swahili Plate">
@@ -519,7 +527,7 @@
     <main class="main">
       <header class="topbar">
         <div><p class="eyebrow">Swahili Plate / Operations</p><h1 id="page-title">Orders today</h1><p id="page-subtitle" class="subtle">Track the kitchen queue, tables and riders from one place.</p></div>
-        <div class="topbar-actions"><button id="admin-login-button" class="secondary" type="button" onclick="openAdminLogin()"><i data-lucide="key-round" style="width:15px;vertical-align:-3px"></i> Admin sign in</button><button id="notification-button" class="secondary" type="button" onclick="enableNotifications()"><i data-lucide="bell" style="width:15px;vertical-align:-3px"></i> Enable alerts</button><div class="sync"><span id="sync-dot" class="dot"></span><span id="sync-label">Connecting to orders</span></div></div>
+        <div class="topbar-actions"><button id="admin-login-button" class="secondary" type="button" data-motion-dialog="#admin-login-dialog" onclick="openAdminLogin()"><i data-lucide="key-round" style="width:15px;vertical-align:-3px"></i> Admin sign in</button><button id="notification-button" class="secondary" type="button" onclick="enableNotifications()"><i data-lucide="bell" style="width:15px;vertical-align:-3px"></i> Enable alerts</button><button id="admin-theme-toggle" class="secondary theme-shift-button" type="button" data-theme-toggle data-theme-key="swahili-plate-admin-theme" aria-label="Switch to dark mode" title="Switch theme" aria-pressed="false"><i data-lucide="moon" aria-hidden="true"></i><span>Night shift</span></button><div class="sync"><span id="sync-dot" class="dot"></span><span id="sync-label">Connecting to orders</span></div></div>
       </header>
       <div id="admin-preview-notice" class="notice admin-preview-notice" role="status" hidden>Read-only preview with sample data. Changes will not be saved.</div>
   <div id="notification-config-status" class="notice" style="margin-bottom:18px" role="status" aria-live="polite" hidden></div>
@@ -647,7 +655,21 @@
   const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
   const dateText = value => value ? new Date(value).toLocaleString("en-KE", {dateStyle:"medium", timeStyle:"short"}) : "-";
   const statusClass = value => String(value || "New").toLowerCase().replace(/\s+/g,"-");
-  function showToast(message) { const toast = document.getElementById("toast"); toast.textContent = message; toast.classList.add("show"); clearTimeout(showToast.timer); showToast.timer = setTimeout(() => toast.classList.remove("show"), 3500); }
+  function showToast(message) {
+    const toast = document.getElementById("toast");
+    const previous = toast.classList.contains("show") ? toast.textContent : "";
+    const previousType = toast.dataset.type;
+    toast.dataset.type = /could not|cannot|failed|error/i.test(message) ? "error" : "success";
+    toast.textContent = message;
+    toast.classList.add("show");
+    window.SwahiliMotion?.pushToast(toast, {message:previous,type:previousType});
+    window.SwahiliMotion?.markSuccessToast(toast);
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => {
+      toast.classList.remove("show");
+      toast.closest(".motion-toast-stack")?.querySelectorAll(".motion-toast-shadow").forEach(node => node.remove());
+    }, 3500);
+  }
   function lastNotificationSummary(order) {
     const channels = order?.notification_history?.at(-1)?.channels;
     return channels ? Object.entries(channels).map(([name, status]) => `${name}: ${status.replaceAll("_", " ")}`).join(" · ") : "";
@@ -765,7 +787,8 @@
       });
     });
     if (!rows.length) { holder.innerHTML = '<div class="menu-empty">No menu items found. Add a product above.</div>'; return; }
-    holder.innerHTML = rows.map(({type, index, item}) => `<article class="menu-item"><div class="menu-item-info">${item.image ? `<img class="menu-item-thumbnail" src="${safe(publicAssetPath(item.image))}" alt="${safe(item.name)} photo" loading="lazy" onerror="this.hidden=true">` : ""}<div><div class="menu-item-name">${safe(item.name)}</div><div class="menu-item-meta">${safe(type)} · ${safe(item.category)}${item.variants?.length ? " · " + safe(menuVariantsText(item)) : ""}</div></div></div><strong>${money(item.price)}</strong><div class="menu-item-actions"><button class="secondary" type="button" onclick="editMenuItem('${type}',${index})">Edit</button><button class="secondary danger" type="button" onclick="deleteMenuItem('${type}',${index})">Delete</button></div></article>`).join("");
+    holder.innerHTML = rows.map(({type, index, item}) => `<article class="menu-item" data-menu-type="${type}" data-menu-index="${index}"><button class="motion-reorder-grip" type="button" draggable="true" aria-label="Pick up ${safe(item.name)} to reorder" aria-grabbed="false" title="Drag or press Space, then use arrow keys"><i data-lucide="grip" aria-hidden="true"></i></button><div class="menu-item-info">${item.image ? `<img class="menu-item-thumbnail" src="${safe(publicAssetPath(item.image))}" alt="${safe(item.name)} photo" loading="lazy" onerror="this.hidden=true">` : ""}<div><div class="menu-item-name">${safe(item.name)}</div><div class="menu-item-meta">${safe(type)} · ${safe(item.category)}${item.variants?.length ? " · " + safe(menuVariantsText(item)) : ""}</div></div></div><strong>${money(item.price)}</strong><div class="menu-item-actions"><button class="secondary" type="button" onclick="editMenuItem('${type}',${index})">Edit</button><button class="secondary danger" type="button" data-hold-confirm data-hold-label="Hold to delete" aria-label="Hold to confirm deleting ${safe(item.name)}" onclick="deleteMenuItem('${type}',${index})">Delete</button></div></article>`).join("");
+    lucide.createIcons();
   }
   function resetMenuForm() {
     document.getElementById("menu-form").reset();
@@ -793,11 +816,30 @@
   }
   function deleteMenuItem(type, index) {
     const item = menuCatalog[type][index];
-    if (!item || !window.confirm(`Delete ${item.name} from the customer menu?`)) return;
-    menuCatalog[type].splice(index, 1);
-    saveSharedMenu(`${item.name} was deleted from the menu.`);
-    resetMenuForm();
+    if (!item) return;
+    const row = document.querySelector(`.menu-item[data-menu-type="${type}"][data-menu-index="${index}"]`);
+    row?.querySelectorAll("button").forEach(button => { button.disabled = true; });
+    window.SwahiliMotion?.collapse(row);
+    window.setTimeout(async () => {
+      const currentIndex = menuCatalog[type].indexOf(item);
+      if (currentIndex < 0) return;
+      menuCatalog[type].splice(currentIndex, 1);
+      renderMenuList();
+      await saveSharedMenu(`${item.name} was deleted from the customer menu.`);
+      resetMenuForm();
+      const nextIndex = Math.min(currentIndex, menuCatalog[type].length - 1);
+      const nextGrip = nextIndex >= 0 ? document.querySelector(`.menu-item[data-menu-type="${type}"][data-menu-index="${nextIndex}"] .motion-reorder-grip`) : null;
+      (nextGrip || document.getElementById("menu-search"))?.focus({preventScroll:true});
+    }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280);
   }
+  async function moveMenuItem(type, from, to) {
+    if (!menuCatalog[type] || from === to || !menuCatalog[type][from] || to < 0 || to >= menuCatalog[type].length) return;
+    const [item] = menuCatalog[type].splice(from, 1);
+    menuCatalog[type].splice(to, 0, item);
+    renderMenuList();
+    await saveSharedMenu(`${item.name} moved in the customer menu.`);
+  }
+  window.moveMenuItem = moveMenuItem;
   async function showMenuManagement() {
     await Promise.all([readSharedMenu(), loadMenuImageLibrary()]);
     document.querySelector(".stats").hidden = true;
@@ -1012,6 +1054,7 @@
     document.getElementById("stat-action").textContent = orders.filter(order => ["New","Confirmed","Preparing","Ready"].includes(order.order_status)).length;
     document.getElementById("stat-delivery").textContent = orders.filter(order => order.ordering_mode === "Delivery" && !["Completed","Cancelled"].includes(order.order_status)).length;
     document.getElementById("stat-sales").textContent = money(orders.reduce((sum, order) => sum + Number(order.grand_total || 0), 0));
+    ["stat-all","stat-action","stat-delivery","stat-sales"].forEach(id => window.SwahiliMotion?.animateValue(document.getElementById(id)));
   }
   function renderOrders() {
     const visible = filteredOrders().sort((left, right) => {
@@ -1036,8 +1079,12 @@
       const timestamp = orderTimestampMs(order);
       const overdue = order.order_status === "New" && Number.isFinite(timestamp) && Date.now() - timestamp >= 900000;
       const ageClass = order.order_status === "New" ? `new${overdue ? " overdue" : ""}` : "";
-      return `<button type="button" class="order-row ${selectedId === order.id ? "selected" : ""}" onclick="selectOrder('${safe(order.id)}')"><div><div class="order-id">#${safe(String(order.id).slice(-6).toUpperCase())}</div><div class="customer">${safe(order.customer_name || "Guest")}</div><div class="order-age ${ageClass}" title="Placed ${safe(dateText(order.order_timestamp))}">${safe(age)}</div></div><div class="row-type"><span class="status ${statusClass(order.order_status)}">${safe(order.order_status || "New")}</span><div class="order-meta">${safe(order.ordering_mode || "Order")}${order.branch ? " · " + safe(order.branch) : ""}</div></div><div class="order-meta">${itemCount} item${itemCount === 1 ? "" : "s"}</div><div class="row-total">${money(order.grand_total)}</div></button>`;
+      const activeOrder = !["Completed","Cancelled"].includes(order.order_status);
+      const canManage = activeOrder && !adminPreviewMode;
+      const actionCount = canManage ? (order.order_status === "Ready" ? 0 : 1) + 1 : 0;
+      return `<div class="motion-swipe-shell" data-order-id="${safe(order.id)}" style="--swipe-distance:-${actionCount * 82}px"><div class="motion-swipe-actions" aria-label="Order actions">${canManage && order.order_status !== "Ready" ? `<button type="button" onclick="setOrderStatusQuick('${safe(order.id)}','Ready')">Mark ready</button>` : ""}${canManage ? `<button type="button" class="danger motion-hold" data-hold-confirm data-hold-label="Hold to cancel" aria-label="Hold to confirm cancelling order ${safe(String(order.id).slice(-6).toUpperCase())}" onclick="setOrderStatusQuick('${safe(order.id)}','Cancelled')">Cancel</button>` : ""}</div><button type="button" class="order-row motion-swipe-row ${selectedId === order.id ? "selected" : ""}" onclick="selectOrder('${safe(order.id)}')"><div><div class="order-id">#${safe(String(order.id).slice(-6).toUpperCase())}</div><div class="customer">${safe(order.customer_name || "Guest")}</div><div class="order-age ${ageClass}" title="Placed ${safe(dateText(order.order_timestamp))}">${safe(age)}</div></div><div class="row-type"><span class="status ${statusClass(order.order_status)}">${safe(order.order_status || "New")}</span><div class="order-meta">${safe(order.ordering_mode || "Order")}${order.branch ? " · " + safe(order.branch) : ""}</div></div><div class="order-meta">${itemCount} item${itemCount === 1 ? "" : "s"}</div><div class="row-total">${money(order.grand_total)}</div></button>${actionCount ? `<button type="button" class="motion-swipe-toggle" aria-expanded="false" aria-label="Show actions for order ${safe(String(order.id).slice(-6).toUpperCase())}"><i data-lucide="ellipsis" aria-hidden="true"></i></button>` : ""}</div>`;
     }).join("");
+    lucide.createIcons();
     renderDeliveries();
   }
   function deliveryOrders() {
@@ -1195,6 +1242,17 @@
     renderStats(); renderOrders(); renderDetail(orders.find(item => item.id === selectedId)); renderDeliveries();
     if (adminRole === "master" && !document.getElementById("revenue-panel").hidden) loadRevenue();
   }
+  async function setOrderStatusQuick(orderId, status) {
+    const order = orders.find(item => item.id === orderId);
+    if (!order || !["Ready","Cancelled"].includes(status)) return;
+    try {
+      await persistOrder(order, {order_status:status});
+      showToast(`Order marked ${status.toLowerCase()}. ${lastNotificationSummary(order)}`.trim());
+      const updatedRow = document.querySelector(`.motion-swipe-shell[data-order-id="${CSS.escape(orderId)}"]`);
+      (updatedRow?.querySelector(".motion-swipe-toggle") || updatedRow?.querySelector(".motion-swipe-row"))?.focus({preventScroll:true});
+    } catch { showToast("Could not update this order."); }
+  }
+  window.setOrderStatusQuick = setOrderStatusQuick;
   async function updateStatus() { const order = orders.find(item => item.id === selectedId); if (!order) return; try { await persistOrder(order, {order_status:document.getElementById("detail-status").value}); showToast(`Order status updated. ${lastNotificationSummary(order)}`); } catch { showToast("Could not update this order."); } }
   async function assignRider() {
     const order = orders.find(item => item.id === selectedId);

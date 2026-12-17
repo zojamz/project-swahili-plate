@@ -71,6 +71,16 @@ class OrderApiIntegrationTests(unittest.TestCase):
             db.execute(delete(service.settings_table))
             db.execute(delete(service.reviews_table))
 
+    def test_shared_motion_assets_are_served_for_both_pages(self):
+        styles = self.client.get("/motion.css")
+        script = self.client.get("/motion.js")
+        self.assertEqual(styles.status_code, 200)
+        self.assertIn("text/css", styles.headers.get("content-type", ""))
+        self.assertIn("prefers-reduced-motion", styles.text)
+        self.assertEqual(script.status_code, 200)
+        self.assertIn("javascript", script.headers.get("content-type", ""))
+        self.assertIn("window.SwahiliMotion", script.text)
+
     def test_customer_admin_and_delivery_tracking_flow(self):
         order_response = self.client.post("/api/orders", json={
             "customer_name": "Amina Hassan",

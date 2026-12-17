@@ -1993,6 +1993,16 @@ def admin_service_worker() -> FileResponse:
     return FileResponse(ROOT / "admin-sw.js", media_type="application/javascript")
 
 
+@app.get("/motion.css", include_in_schema=False)
+def shared_motion_styles() -> FileResponse:
+    return FileResponse(ROOT / "motion.css", media_type="text/css")
+
+
+@app.get("/motion.js", include_in_schema=False)
+def shared_motion_script() -> FileResponse:
+    return FileResponse(ROOT / "motion.js", media_type="application/javascript")
+
+
 brand_assets = StaticFiles(directory=ROOT / "Assets( Swahili plate)")
 app.mount("/brand-assets", brand_assets, name="brand-assets")
 # Relative asset URLs work from both the customer page and local file previews.

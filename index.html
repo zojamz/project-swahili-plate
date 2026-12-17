@@ -3,6 +3,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>
+    try {
+      const key = "swahili-plate-customer-theme";
+      document.documentElement.dataset.theme = localStorage.getItem(key) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    } catch { document.documentElement.dataset.theme = "light"; }
+  </script>
+  <script>
     (() => {
       const firstPathSegment = window.location.pathname.split("/").filter(Boolean)[0] || "";
       const isGitHubProject = window.location.hostname.endsWith(".github.io") && Boolean(firstPathSegment);
@@ -308,6 +314,7 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
 [class~="hover:text-white"]:hover{color:#fff}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js"></script>
+  <script defer src="motion.js?v=20261217"></script>
   <link href="https://fonts.googleapis.com/css2?family=Alata&family=Cardo:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -887,6 +894,7 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
     #empty-cart-button { background:#d12635!important; color:#fff!important; }
     #clear-cart-button { border-color:#d12635!important; color:#d12635!important; background:#fff!important; }
   </style>
+  <link rel="stylesheet" href="motion.css?v=20261217">
  </head>
   <body data-template-id="__page-root" class="w-full min-h-screen" style="background: rgb(255, 255, 255);">
    <div id="site-loader" class="site-loader" role="status" aria-live="polite" aria-label="Loading Swahili Plate">
@@ -903,7 +911,8 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
     <nav id="desktop-nav" aria-label="Main navigation" class="hidden items-center gap-5 md:flex"><button class="nav-link focus-ring border-b-2 border-transparent py-1 text-sm font-semibold" data-route="home" onclick="goTo('home')">Welcome</button> <button class="nav-link focus-ring border-b-2 border-transparent py-1 text-sm font-semibold" data-route="story" onclick="goTo('story')">Our Story</button> <button class="nav-link focus-ring border-b-2 border-transparent py-1 text-sm font-semibold" data-route="food" onclick="goTo('food')">Food</button> <button class="nav-link focus-ring border-b-2 border-transparent py-1 text-sm font-semibold" data-route="drinks" onclick="goTo('drinks')">Drinks</button> <button class="nav-link focus-ring border-b-2 border-transparent py-1 text-sm font-semibold" data-route="dine" onclick="goTo('dine')">Dine With Us</button> <button class="nav-link focus-ring border-b-2 border-transparent py-1 text-sm font-semibold" data-route="branches" onclick="goTo('branches')">Branches</button>
     </nav>
     <div class="flex items-center gap-3">
-      <button id="customer-account-button" type="button" class="focus-ring hidden h-11 w-11 place-items-center rounded-full border border-[#e5d9c6] bg-white text-[#171615] md:grid" onclick="openCustomerAccount('signin')" aria-label="Open your account" title="My account"><i data-lucide="user-round" class="h-5 w-5" aria-hidden="true"></i></button>
+      <button id="customer-account-button" type="button" class="focus-ring hidden h-11 w-11 place-items-center rounded-full border border-[#e5d9c6] bg-white text-[#171615] md:grid" data-motion-dialog="#customer-account-dialog" onclick="openCustomerAccount('signin')" aria-label="Open your account" title="My account"><i data-lucide="user-round" class="h-5 w-5" aria-hidden="true"></i></button>
+      <button type="button" class="customer-theme-button focus-ring" data-theme-toggle data-theme-key="swahili-plate-customer-theme" aria-label="Switch to dark mode" title="Switch theme" aria-pressed="false"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.3 15.3A8.5 8.5 0 0 1 8.7 3.7 8.5 8.5 0 1 0 20.3 15.3Z"></path></svg></button>
       <button type="button" class="header-order-button focus-ring hidden lg:inline-flex" onclick="goTo('food')">Order now <i data-lucide="arrow-up-right" aria-hidden="true"></i></button>
       <button type="button" class="focus-ring relative rounded-full bg-[#111111] p-3 text-white transition hover:bg-[#3D261A]" onclick="goTo('cart')" aria-label="Open cart">
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l1 14H5L6 7Z"></path><path d="M9 7V5a3 3 0 0 1 6 0v2"></path></svg>
@@ -912,7 +921,7 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
       <button id="mobile-menu-button" type="button" class="focus-ring rounded-full border border-[#d7c5aa] p-3 md:hidden" aria-label="Open navigation menu" aria-expanded="false"> <i data-lucide="menu" class="h-5 w-5"></i> </button>
     </div>
    </div>
-   <nav id="mobile-nav" aria-label="Mobile navigation" class="hidden flex-col border-t border-[#e6d7c1] bg-[#fffaf2] px-5 pb-4 md:hidden"><button class="py-3 text-left font-semibold" onclick="goTo('home');closeMobileNav()">Welcome</button> <button class="py-3 text-left font-semibold" onclick="goTo('story');closeMobileNav()">Our Story</button> <button class="py-3 text-left font-semibold" onclick="goTo('food');closeMobileNav()">Food Menu</button> <button class="py-3 text-left font-semibold" onclick="goTo('drinks');closeMobileNav()">Drinks Menu</button> <button class="py-3 text-left font-semibold" onclick="goTo('dine');closeMobileNav()">Dine With Us</button> <button class="py-3 text-left font-semibold" onclick="goTo('branches');closeMobileNav()">Branches</button><button class="py-3 text-left font-semibold" onclick="openCustomerAccount('signin');closeMobileNav()">My account</button>
+   <nav id="mobile-nav" aria-label="Mobile navigation" class="hidden flex-col border-t border-[#e6d7c1] bg-[#fffaf2] px-5 pb-4 md:hidden"><button class="py-3 text-left font-semibold" onclick="goTo('home');closeMobileNav()">Welcome</button> <button class="py-3 text-left font-semibold" onclick="goTo('story');closeMobileNav()">Our Story</button> <button class="py-3 text-left font-semibold" onclick="goTo('food');closeMobileNav()">Food Menu</button> <button class="py-3 text-left font-semibold" onclick="goTo('drinks');closeMobileNav()">Drinks Menu</button> <button class="py-3 text-left font-semibold" onclick="goTo('dine');closeMobileNav()">Dine With Us</button> <button class="py-3 text-left font-semibold" onclick="goTo('branches');closeMobileNav()">Branches</button><button class="py-3 text-left font-semibold" data-motion-dialog="#customer-account-dialog" onclick="openCustomerAccount('signin');closeMobileNav()">My account</button>
    </nav>
   </header>
   <div id="order-service-status" class="mx-auto max-w-7xl px-5 pt-3" role="status" aria-live="polite" hidden></div>
@@ -976,9 +985,9 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
        <div>
         <p data-template-id="favourites-kicker" class="canva-text text-sm font-bold uppercase tracking-[.18em]" style="color: rgb(185, 80, 50); font-weight: 700; font-style: normal; font-size: 16px;">LIFE AROUND OUR TABLE</p>
         <h2 data-template-id="favourites-title" class="canva-text display-font mt-2 text-4xl font-bold">A little more from our kitchen.</h2>
-       </div><button data-template-id="favourites-button" class="canva-button focus-ring rounded-full border-2 border-[#17677a] px-5 py-3 font-bold transition hover:bg-[#17677a] hover:text-white" onclick="goTo('food')" style="background: rgb(255, 250, 242); color: rgb(23, 103, 122); font-weight: 700; font-style: normal; font-size: 16px;">View the full menu</button>
+        </div><div class="featured-actions"><div class="featured-carousel-controls" aria-label="Featured videos"><button type="button" data-carousel-direction="previous" aria-controls="home-featured-grid" aria-label="Previous featured video">‹</button><button type="button" data-carousel-direction="next" aria-controls="home-featured-grid" aria-label="Next featured video">›</button></div><button data-template-id="favourites-button" class="canva-button focus-ring rounded-full border-2 border-[#17677a] px-5 py-3 font-bold transition hover:bg-[#17677a] hover:text-white" onclick="goTo('food')" style="background: rgb(255, 250, 242); color: rgb(23, 103, 122); font-weight: 700; font-style: normal; font-size: 16px;">View the full menu</button></div>
       </div>
-      <div id="home-featured-grid" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-label="Swahili Plate kitchen films"></div>
+       <div id="home-featured-grid" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-label="Swahili Plate kitchen films"></div>
      </div>
     </section>
     <section class="home-visit" aria-labelledby="home-visit-title">
@@ -1179,7 +1188,7 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
      <p class="text-sm font-bold uppercase tracking-[.2em]" style="color: rgb(185, 80, 50);">Our branches</p>
      <h1 id="branches-business-name" class="display-font mt-3 text-5xl font-bold" style="color: rgb(18, 60, 74);">Swing by soon!</h1>
      <p id="branches-business-description" class="mt-5 max-w-2xl text-lg leading-8" style="color: rgb(73, 99, 107);"></p>
-     <div class="mt-6 flex flex-wrap items-center gap-3"><span class="font-bold">Delivery traffic:</span><button id="traffic-toggle" type="button" class="focus-ring rounded-full border-2 border-[#17677a] px-4 py-2 font-bold" onclick="toggleTraffic()">No traffic delay</button><span id="traffic-note" class="text-sm text-[#49636b]">Estimates assume normal traffic.</span></div>
+     <div class="mt-6 flex flex-wrap items-center gap-3"><span class="font-bold">Delivery traffic:</span><button id="traffic-toggle" type="button" class="focus-ring rounded-full border-2 border-[#17677a] px-4 py-2 font-bold" aria-pressed="false" onclick="toggleTraffic()">No traffic delay</button><span id="traffic-note" class="text-sm text-[#49636b]">Estimates assume normal traffic.</span></div>
     <div class="mt-8 rounded-2xl bg-white p-6 shadow-sm"><h2 class="display-font text-2xl font-bold" style="color: rgb(18, 60, 74);">Track your delivery</h2><p class="mt-2 text-[#49636b]">Enter the phone number used at checkout to see the rider's latest update.</p><form id="delivery-tracker-form" class="mt-5 flex flex-col gap-3 sm:flex-row"><label class="sr-only" for="delivery-tracker-phone">Phone number used at checkout</label><input id="delivery-tracker-phone" required type="tel" autocomplete="tel" class="focus-ring w-full rounded-xl border border-[#c8d1cb] bg-white p-3" placeholder="Phone number used for the order"><button class="focus-ring rounded-full bg-[#17677a] px-5 py-3 font-bold text-white" type="submit">Track delivery</button></form><div id="delivery-tracker-result" class="mt-4" aria-live="polite"></div></div>
      <div id="branch-cards" class="mt-9 grid gap-7 md:grid-cols-2"></div>
     <div class="mt-8 rounded-2xl bg-white p-6 shadow-sm"><h2 class="display-font text-2xl font-bold" style="color: rgb(18, 60, 74);">Customer reviews</h2><p class="mt-2 text-[#49636b]">Tell us about your visit, order or delivery.</p><p id="business-contact" class="mt-3 font-bold" style="color: rgb(18, 60, 74);"></p><form id="review-form" class="mt-6 grid gap-4 md:grid-cols-2"><div><label class="mb-2 block font-bold" for="review-name">Your name</label><input id="review-name" required class="focus-ring w-full rounded-xl border border-[#c8d1cb] bg-white p-3"></div><div><label class="mb-2 block font-bold" for="review-branch">Branch</label><select id="review-branch" required class="focus-ring w-full rounded-xl border border-[#c8d1cb] bg-white p-3"><option value="">Choose a branch</option><option>CBD</option><option>Sarit Centre</option></select></div><div><label class="mb-2 block font-bold" for="review-rating">Rating</label><select id="review-rating" required class="focus-ring w-full rounded-xl border border-[#c8d1cb] bg-white p-3"><option value="">Choose a rating</option><option value="5">5 - Excellent</option><option value="4">4 - Very good</option><option value="3">3 - Good</option><option value="2">2 - Needs improvement</option><option value="1">1 - Poor</option></select></div><div class="md:col-span-2"><label class="mb-2 block font-bold" for="review-message">Your review</label><textarea id="review-message" required rows="4" class="focus-ring w-full rounded-xl border border-[#c8d1cb] bg-white p-3" placeholder="Write your review, complaint or compliment"></textarea></div><div class="md:col-span-2"><button id="review-submit" type="submit" class="focus-ring rounded-full bg-[#b95032] px-5 py-3 font-bold text-white">Post customer review</button></div></form></div>
@@ -1727,6 +1736,7 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
     /* ======================= END MENU DATA / CONFIG AREA ====================== */
 
     let cart = [];
+    let cartRemovalSequence = 0;
     let customerAccount = null;
     let customerAccountOrders = [];
     let customerAccountMode = "signin";
@@ -1787,7 +1797,9 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
     }
     function toggleTraffic() {
       trafficDelay = !trafficDelay;
-      document.getElementById("traffic-toggle").textContent = trafficDelay ? "Traffic experienced (+15 min)" : "No traffic delay";
+      const trafficButton = document.getElementById("traffic-toggle");
+      trafficButton.textContent = trafficDelay ? "Traffic experienced (+15 min)" : "No traffic delay";
+      window.SwahiliMotion?.toggle(trafficButton, trafficDelay);
       document.getElementById("traffic-note").textContent = trafficDelay ? "Traffic adjustment has been added to every branch estimate." : "Estimates assume normal traffic.";
       renderBranchSettings();
     }
@@ -1966,13 +1978,22 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
       }
     });
 
-    function showStatus(message, type = "info") {
+    function showStatus(message, type = "info", action = null) {
       const toast = document.getElementById("status-toast");
+      const priorMessage = toast.classList.contains("show") ? document.getElementById("status-message").textContent : "";
+      const priorType = toast.dataset.type;
       toast.dataset.type = type;
       document.getElementById("status-message").textContent = message;
+      toast.querySelector(".motion-check")?.remove();
       toast.classList.add("show");
+      window.SwahiliMotion?.pushToast(toast, {message:priorMessage,type:priorType});
+      window.SwahiliMotion?.addUndoAction(toast, action?.label, action?.callback);
+      window.SwahiliMotion?.markSuccessToast(toast);
       clearTimeout(showStatus.timer);
-      showStatus.timer = setTimeout(() => toast.classList.remove("show"), 4200);
+      showStatus.timer = setTimeout(() => {
+        toast.classList.remove("show");
+        toast.closest(".motion-toast-stack")?.querySelectorAll(".motion-toast-shadow").forEach(node => node.remove());
+      }, 4200);
     }
 
     function setCustomerAccountMode(mode) {
@@ -2397,7 +2418,7 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
               <h2 class="display-font mt-1 text-2xl font-bold text-[#123c4a]">${escapeHtml(item.name)}</h2>
               <p class="mt-2 leading-6 text-[#49636b]">${escapeHtml(item.description)}</p>
             </div>
-            <strong class="price-display shrink-0 text-right text-[#123c4a]">${priceText}</strong>
+            <div class="flex shrink-0 flex-col items-center gap-1"><strong class="price-display text-right text-[#123c4a]">${priceText}</strong><button type="button" class="motion-heart" data-liquid-heart data-favorite-id="${escapeHtml(type + ":" + item.name)}" data-favorite-label="${escapeHtml(item.name)}" aria-pressed="false" aria-label="Save ${escapeHtml(item.name)}"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 10-8.8 10s-8.8-4.8-8.8-10a4.7 4.7 0 0 1 8.8-2.3 4.7 4.7 0 0 1 8.8 2.3Z"></path></svg></button></div>
           </div>
           ${labels ? `<div class="mt-4 flex flex-wrap gap-2">${labels}</div>` : ""}
           ${imageMatch?.note && imageMatch.confidence !== "confirmed" ? `<p class="mt-3 text-xs font-semibold text-[#704b16]">${escapeHtml(imageMatch.note)}</p>` : ""}
@@ -2500,7 +2521,10 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
         ${(item.labels || []).length ? `<div class="mt-4 flex flex-wrap gap-2">${item.labels.map(label => `<span class="rounded-full bg-[#e3f0e9] px-3 py-1 text-xs font-bold text-[#28654d]">${escapeHtml(label)}</span>`).join("")}</div>` : ""}
         ${variants}
         ${imageNote ? `<p class="mt-4 text-sm font-semibold text-[#704b16]">${escapeHtml(imageNote)}</p>` : ""}`;
-      document.getElementById("product-details").showModal();
+      const dialog = document.getElementById("product-details");
+      const trigger = document.activeElement;
+      dialog.showModal();
+      window.SwahiliMotion?.setDialogOrigin(dialog, trigger);
       lucide.createIcons();
     }
 
@@ -2579,7 +2603,7 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
       clearButton.classList.toggle("hidden", cart.length === 0);
 
       holder.innerHTML = cart.map((item, index) => `
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-[#e9dfd2] py-5">
+        <div class="cart-row flex flex-wrap items-center justify-between gap-4 border-b border-[#e9dfd2] py-5" data-cart-index="${index}">
           <div><h3 class="display-font text-xl font-bold">${escapeHtml(item.name)}</h3><p class="mt-1 text-sm text-[#49636b]">${formatKES(item.price)} each</p></div>
           <div class="flex items-center gap-3">
             <div class="flex items-center rounded-full border border-[#c8d1cb]">
@@ -2593,25 +2617,74 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
         </div>`).join("");
 
       document.getElementById("cart-count").textContent = cart.reduce((total, item) => total + item.quantity, 0);
+      window.SwahiliMotion?.animateValue(document.getElementById("cart-count"));
       updateTotals();
       lucide.createIcons();
     }
 
     function changeCartQuantity(index, amount) {
+      if (!cart[index]) return;
       cart[index].quantity += amount;
-      if (cart[index].quantity <= 0) cart.splice(index, 1);
+      if (cart[index].quantity <= 0) { cart[index].quantity = 1; return removeCartItem(index); }
       renderCart();
     }
 
     function removeCartItem(index) {
-      cart.splice(index, 1);
-      renderCart();
+      const item = cart[index];
+      if (!item) return;
+      const removalId = ++cartRemovalSequence;
+      const row = document.querySelector(`.cart-row[data-cart-index="${index}"]`);
+      if (row) {
+        row.querySelectorAll("button").forEach(button => { button.disabled = true; });
+        window.SwahiliMotion?.collapse(row);
+      }
+      window.setTimeout(() => {
+        const currentIndex = cart.indexOf(item);
+        if (currentIndex < 0) return;
+        cart.splice(currentIndex, 1);
+        renderCart();
+        const removedAt = currentIndex;
+        const nextRowIndex = Math.min(currentIndex, cart.length - 1);
+        const nextFocus = nextRowIndex >= 0 ? document.querySelector(`.cart-row[data-cart-index="${nextRowIndex}"] button`) : document.querySelector("#empty-cart button");
+        nextFocus?.focus({preventScroll:true});
+        showStatus(`${item.name} removed from your bag.`, "info", {
+          label:"Undo",
+          callback:() => {
+            if (removalId !== cartRemovalSequence) return;
+            cart.splice(Math.min(removedAt, cart.length), 0, item);
+            cartRemovalSequence += 1;
+            renderCart();
+            showStatus(`${item.name} restored to your bag.`, "success");
+            document.querySelector(`.cart-row[data-cart-index="${Math.min(removedAt, cart.length - 1)}"] button`)?.focus({preventScroll:true});
+          }
+        });
+      }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280);
     }
 
     function clearCart() {
-      cart = [];
-      renderCart();
-      showStatus("Your cart has been cleared.");
+      if (!cart.length) return;
+      const previousCart = cart.map(item => ({...item}));
+      const removalId = ++cartRemovalSequence;
+      document.querySelectorAll(".cart-row").forEach(row => {
+        row.querySelectorAll("button").forEach(button => { button.disabled = true; });
+        window.SwahiliMotion?.collapse(row);
+      });
+      window.setTimeout(() => {
+        cart = [];
+        renderCart();
+        document.querySelector("#empty-cart button")?.focus({preventScroll:true});
+        showStatus("Your cart has been cleared.", "info", {
+          label:"Undo",
+          callback:() => {
+            if (removalId !== cartRemovalSequence) return;
+            cart = previousCart;
+            cartRemovalSequence += 1;
+            renderCart();
+            showStatus("Your cart has been restored.", "success");
+            document.querySelector(".cart-row button")?.focus({preventScroll:true});
+          }
+        });
+      }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 280);
     }
 
     function updateTotals() {
@@ -2620,6 +2693,7 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
       document.getElementById("subtotal").textContent = formatKES(subtotal);
       document.getElementById("service-fee").textContent = formatKES(fee);
       document.getElementById("grand-total").textContent = formatKES(subtotal + fee);
+      ["subtotal","service-fee","grand-total"].forEach(id => window.SwahiliMotion?.animateValue(document.getElementById(id)));
     }
 
     function toggleCheckoutDineFields() {
@@ -2654,7 +2728,10 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
     }
 
     async function saveSubmission(record, control, successMessage) {
+      control ||= document.getElementById(record.ordering_mode === "Dine in" ? "reservation-submit" : "checkout-submit");
+      let submissionCreated = false;
       setPending(control, true);
+      window.SwahiliMotion?.beginProgress(control);
       try {
         if (record.ordering_mode === "Delivery") localStorage.setItem(DELIVERY_TRACKER_PHONE_KEY, record.customer_phone);
         const response = await fetch("/api/orders", {
@@ -2664,6 +2741,7 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.detail || "Order service returned an error.");
+        submissionCreated = true;
         if (record.payment_method === "M-Pesa STK Push") {
           let paymentResponse;
           try {
@@ -2691,6 +2769,7 @@ summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{mar
       } catch (error) {
         showStatus(`Order was not sent. ${error.message || "The order service is unavailable."} Please try again or call your branch.`, "error");
       } finally {
+        window.SwahiliMotion?.endProgress(control, submissionCreated);
         setPending(control, false);
       }
     }
