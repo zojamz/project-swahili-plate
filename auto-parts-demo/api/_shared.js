@@ -21,6 +21,7 @@ async function db(path, options = {}, token = null) {
   const r = await fetch(`${url}/rest/v1/${path}`, { ...options, headers: { apikey:key, Authorization:`Bearer ${token || key}`, 'Content-Type':'application/json', ...(options.headers || {}) } });
   const body = await r.text();
   if (!r.ok) throw new Error(`Database request failed (${r.status}).`);
+  if ((options.headers?.Prefer || '').includes('return=minimal')) return null;
   return body ? JSON.parse(body) : null;
 }
 async function requireAdmin(req, res) {
